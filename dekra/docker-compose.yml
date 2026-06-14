@@ -1,0 +1,153 @@
+# ================================================
+# docker-compose.yml — DEKRA Contrôle Technique
+# ================================================
+
+services:
+
+  # ── Base de données MySQL ───────────────────
+  db:
+    image: mysql:8.0.45
+    container_name: dekra_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-DekraRootSecure2026}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-controle_technique}
+      MYSQL_USER: ${MYSQL_USER:-dekra_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-DekraUserSecure2026}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    networks:
+      - dekra_network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Migrations Prisma (run once) ────────────
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: dekra_migrate
+    command: ./migrate.sh
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: mysql://${MYSQL_USER:-dekra_user}:${MYSQL_PASSWORD:-DekraUserSecure2026}@db:3306/${MYSQL_DATABASE:-controle_technique}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - dekra_network
+    restart: "no"
+
+  # ── Backend Node.js + Express ───────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: dekra_backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DATABASE_URL: mysql://${MYSQL_USER:-dekra_user}:${MYSQL_PASSWORD:-DekraUserSecure2026}@db:3306/${MYSQL_DATABASE:-controle_technique}
+      JWT_SECRET: ${JWT_SECRET:-CHANGEZ_MOI_AVEC_UN_SECRET_FORT_64_CHARS_MINIMUM}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      EMAIL_USER: ${EMAIL_USER:-votre.email@gmail.com}
+      EMAIL_PASS: ${EMAIL_PASS:-votre_app_password}
+      EMAIL_FROM: ${EMAIL_FROM:-DEKRA Contrôle Technique <noreply@dekra.ma>}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    ports:
+      - "5001:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - dekra_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # ── Frontend React + Nginx ──────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+      args:
+        VITE_API_URL: /api
+    container_name: dekra_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - dekra_network
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5173"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+
+  # ── Prisma Studio ───────────────────────────
+  prisma-studio:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: dekra_prisma_studio
+    command: npx prisma studio --port 5555 --browser none
+    environment:
+      DATABASE_URL: mysql://${MYSQL_USER:-dekra_user}:${MYSQL_PASSWORD:-DekraUserSecure2026}@db:3306/${MYSQL_DATABASE:-controle_technique}
+    ports:
+      - "5555:5555"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - dekra_network
+    restart: unless-stopped
+
+  # ── phpMyAdmin (Database GUI) ──────────────
+  phpmyadmin:
+    image: phpmyadmin:5.2.1
+    container_name: dekra_phpmyadmin
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8085:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: ${MYSQL_ROOT_PASSWORD:-DekraRootSecure2026}
+      UPLOAD_LIMIT: 50M
+    networks:
+      - dekra_network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  dekra_network:
+    driver: bridge

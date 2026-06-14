@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  TECHNICIEN
+  ADMIN
+}
+
+enum StatutReservation {
+  EN_ATTENTE
+  CONFIRMEE
+  EN_COURS
+  TERMINEE
+  ANNULEE
+}
+
+enum ResultatControle {
+  FAVORABLE
+  DEFAVORABLE
+  CONTRE_VISITE
+}
+
+model User {
+  id          Int           @id @default(autoincrement())
+  nom         String
+  prenom      String
+  email       String        @unique
+  password    String
+  telephone   String?
+  role        Role          @default(CLIENT)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  vehicules   Vehicule[]
+  reservations Reservation[]
+  controles   Controle[]    @relation("TechnicienControle")
+}
+
+model Vehicule {
+  id           Int           @id @default(autoincrement())
+  immatriculation String     @unique
+  marque       String
+  modele       String
+  annee        Int
+  carteGrise   String?
+  proprietaire User          @relation(fields: [proprietaireId], references: [id])
+  proprietaireId Int
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Reservation {
+  id          Int               @id @default(autoincrement())
+  dateRdv     DateTime
+  heureRdv    String
+  statut      StatutReservation @default(EN_ATTENTE)
+  notes       String?
+  client      User              @relation(fields: [clientId], references: [id])
+  clientId    Int
+  vehicule    Vehicule          @relation(fields: [vehiculeId], references: [id])
+  vehiculeId  Int
+  controle    Controle?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model Controle {
+  id              Int              @id @default(autoincrement())
+  resultat        ResultatControle
+  observations    String?
+  kilometrage     Int?
+  dateControle    DateTime         @default(now())
+  prochainControle DateTime?
+  reservation     Reservation      @relation(fields: [reservationId], references: [id])
+  reservationId   Int              @unique
+  technicien      User             @relation("TechnicienControle", fields: [technicienId], references: [id])
+  technicienId    Int
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
