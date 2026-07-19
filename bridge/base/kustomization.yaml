@@ -1,0 +1,18 @@
+#! kustomization.yaml
+# Generated code, do not edit
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+    - 0-controle-technique-namespace.yaml
+    - backend-deployment.yaml
+    - backend-expose.yaml
+    - backend-service.yaml
+    - db-deployment.yaml
+    - db-expose.yaml
+    - db-mysql-data-persistentVolumeClaim.yaml
+    - db-service.yaml
+    - dekra_network-network-policy.yaml
+    - frontend-deployment.yaml
+    - frontend-expose.yaml
+    - frontend-service.yaml
+    - migrate-deployment.yaml

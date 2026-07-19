@@ -1,0 +1,18 @@
+#! dekra_network-network-policy.yaml
+# Generated code, do not edit
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: dekra-network-network-policy
+    namespace: controle-technique
+spec:
+    podSelector:
+        matchLabels:
+            network.dekra-network: "true"
+    policyTypes:
+        - Ingress
+    ingress:
+        - from:
+            - podSelector:
+                matchLabels:
+                    network.dekra-network: "true"

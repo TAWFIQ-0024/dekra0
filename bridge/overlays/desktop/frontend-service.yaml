@@ -1,0 +1,13 @@
+#! frontend-service.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: Service
+metadata:
+    name: frontend-published
+    namespace: controle-technique
+spec:
+    type: LoadBalancer
+    ports:
+        - name: frontend-5173
+          port: 5173
+          targetPort: 5173

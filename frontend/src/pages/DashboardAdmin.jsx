@@ -2,149 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import Navbar from '../components/Navbar';
 import api from '../api/axios';
 
-// ── AI Assistant Panel — Backend Proxy ──────────────────────────────────────
-function AIAssistantPanel({ stats, users, reservations }) {
-  const [messages, setMessages] = useState([{
-    role: 'assistant',
-    content: "Salam! 👋 Ana l-assistant intelligent dyal **DEKRA Contrôle Technique — El Jadida**.\n\nNqder njawbek 3la ay haja:\n• **Architecture** o technologie dyal projet\n• **Statistiques** o analyse dyal données\n• **Présentation PFE** — guide complet\n• **Sécurité** — JWT, bcrypt, Docker\n• **Réservations, véhicules, rôles**...\n• Aw ay so2al akhor! 😊\n\nKteb swalek hna!"
-  }]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const bottomRef = useRef(null);
-
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
-
-  const buildSystemPrompt = () => {
-    const clients = stats?.totaux?.clients ?? 0;
-    const techs = stats?.totaux?.techniciens ?? 0;
-    const reservs = stats?.totaux?.reservations ?? 0;
-    const vehicules = stats?.totaux?.vehicules ?? 0;
-    const favorable = stats?.controlesParResultat?.find(c => c.resultat === 'FAVORABLE')?._count?.resultat ?? 0;
-    const total_c = stats?.controlesParResultat?.reduce((a,c) => a + c._count.resultat, 0) ?? 0;
-    const taux = total_c > 0 ? Math.round((favorable / total_c) * 100) : 0;
-    return `Tu es l'assistant IA officiel de DEKRA Contrôle Technique - Centre El Jadida (Maroc).
-Tu réponds en mélange naturel de Darija marocaine et français, comme un vrai marocain cultivé.
-Tu aides avec: architecture technique, PFE, sécurité, Docker, base de données, rôles, réservations, véhicules, contrôle technique automobile.
-
-Données réelles du système:
-- Clients inscrits: ${clients}
-- Techniciens: ${techs}
-- Réservations totales: ${reservs}
-- Véhicules enregistrés: ${vehicules}
-- Taux de réussite contrôles: ${taux}% (${favorable}/${total_c})
-
-Stack: React 18+Vite+Tailwind / Node.js+Express+Prisma / MySQL 8 / JWT+bcrypt / Docker Compose (5 services)
-Rôles: CLIENT, TECHNICIEN, ADMIN
-
-Sois concis, professionnel et utile. Utilise des emojis avec modération.`;
-  };
-
-  const sendMessage = async () => {
-    const text = input.trim();
-    if (!text || loading) return;
-    setInput('');
-    const newMessages = [...messages, { role: 'user', content: text }];
-    setMessages(newMessages);
-    setLoading(true);
-    try {
-      const token = localStorage.getItem('token') || sessionStorage.getItem('token');
-      const stats_payload = {
-        clients: stats?.totaux?.clients ?? 0,
-        techs: stats?.totaux?.techniciens ?? 0,
-        reservs: stats?.totaux?.reservations ?? 0,
-        vehicules: stats?.totaux?.vehicules ?? 0,
-      };
-      const response = await fetch('/api/ai/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({
-          messages: newMessages.map(m => ({ role: m.role, content: m.content })),
-          systemPrompt: buildSystemPrompt(),
-          stats: stats_payload,
-        }),
-      });
-      const data = await response.json();
-      setMessages(prev => [...prev, { role: 'assistant', content: data.reply || 'Smahli, ma9drtch njawb.' }]);
-    } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: 'Mochkil f connexion. Vérifiez votre connexion internet.' }]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const suggestions = [
-    "Analyse les statistiques",
-    "Architecture du projet",
-    "Guide présentation PFE",
-    "Les 3 rôles du système",
-  ];
-
-  const fmt = (text) => text
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`(.*?)`/g, '<code class="bg-slate-100 dark:bg-slate-700 text-dekra-green px-1 rounded text-xs font-mono">$1</code>')
-    .replace(/\n/g, '<br/>');
-
-  return (
-    <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200/60 dark:border-slate-700 shadow-xl overflow-hidden flex flex-col" style={{ height: '540px' }}>
-      <div className="bg-gradient-to-r from-dekra-green to-dekra-green-dark px-6 py-4 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">🤖</div>
-        <div>
-          <div className="text-white font-bold text-sm">Assistant Intelligent — DEKRA</div>
-          <div className="text-green-200 text-xs">Darija + Français • Données en temps réel</div>
-        </div>
-        <div className="ml-auto flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span className="text-emerald-200 text-xs font-medium">En ligne</span>
-        </div>
-      </div>
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40 dark:bg-slate-900/20">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[82%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
-              m.role === 'user'
-                ? 'bg-dekra-green text-white rounded-br-md'
-                : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shadow-sm rounded-bl-md'
-            }`} dangerouslySetInnerHTML={{ __html: fmt(m.content) }} />
-          </div>
-        ))}
-        {loading && (
-          <div className="flex justify-start">
-            <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-3 rounded-2xl rounded-bl-md shadow-sm flex gap-1.5 items-center">
-              <span className="w-2 h-2 bg-dekra-green rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></span>
-              <span className="w-2 h-2 bg-dekra-green rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></span>
-              <span className="w-2 h-2 bg-dekra-green rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></span>
-            </div>
-          </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
-      {messages.length === 1 && (
-        <div className="px-4 pb-2 flex flex-wrap gap-2">
-          {suggestions.map((s, i) => (
-            <button key={i} onClick={() => setInput(s)}
-              className="text-xs bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 text-dekra-green dark:text-green-300 px-3 py-1.5 rounded-full hover:bg-green-100 transition-colors font-medium cursor-pointer">
-              {s}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 flex gap-2">
-        <input
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && sendMessage()}
-          placeholder="Kteb swalek hna..."
-          className="flex-1 text-sm border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-dekra-green/20 focus:border-dekra-green bg-white dark:bg-slate-900 text-slate-800 dark:text-white placeholder-slate-400"
-          disabled={loading}
-        />
-        <button onClick={sendMessage} disabled={loading || !input.trim()}
-          className="bg-dekra-green text-white px-4 py-2.5 rounded-xl hover:bg-dekra-green-dark transition-colors disabled:opacity-40 cursor-pointer font-bold text-sm">
-          ↑
-        </button>
-      </div>
-    </div>
-  );
-}
 // ── Main Dashboard ─────────────────────────────────────────────────────────────
 export default function DashboardAdmin() {
   const [stats, setStats] = useState(null);
@@ -287,7 +144,7 @@ export default function DashboardAdmin() {
         <div className="flex flex-wrap gap-2 mb-8 border-b border-slate-200/60">
           {[
             ['dashboard', '📊 Dashboard'],
-            ['ai', '🤖 Assistant AI'],
+
             ['users', '👥 Utilisateurs'],
             ['reservations', '📅 Réservations'],
             ['contre_visites', '⚠️ Contre-Visites'],
@@ -572,12 +429,7 @@ export default function DashboardAdmin() {
               </div>
             )}
 
-            {/* ── AI Tab ── */}
-            {activeTab === 'ai' && (
-              <div className="max-w-3xl mx-auto">
-                <AIAssistantPanel stats={stats} users={users} reservations={reservations} />
-              </div>
-            )}
+
 
             {/* ── Users Tab ── */}
             {activeTab === 'users' && (

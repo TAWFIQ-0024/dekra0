@@ -7,17 +7,21 @@
 ## 1. PRÉSENTATION DU PROJET
 
 ### Titre
+
 **Application Web de Gestion des Réservations de Contrôle Technique Automobile**
 Centre DEKRA — El Jadida, Maroc
 
 ### Contexte
+
 Le Centre DEKRA El Jadida gérait ses réservations de contrôle technique de manière **manuelle** (téléphone, registres papier). Ce système causait :
+
 - Perte de temps pour les clients et le personnel
 - Risque d'erreurs et de doubles réservations
 - Aucune traçabilité des contrôles effectués
 - Impossibilité de consulter l'historique
 
 ### Objectif
+
 Développer une **application web complète** qui digitalise et automatise la gestion des réservations de contrôle technique, avec trois espaces distincts selon le rôle de l'utilisateur.
 
 ---
@@ -27,18 +31,21 @@ Développer une **application web complète** qui digitalise et automatise la ge
 ### Acteurs du système
 
 #### 👤 CLIENT
+
 - S'inscrire avec ses coordonnées personnelles
 - Enregistrer son/ses véhicule(s)
 - Réserver un créneau de contrôle technique
 - Recevoir une confirmation
 
 #### 🔧 TECHNICIEN
+
 - Consulter le planning des inspections du jour
 - Voir les informations client et véhicule
 - Saisir le résultat de l'inspection
 - Accéder aux données véhicule (marque, modèle, immatriculation, année, kilométrage)
 
 #### 👑 ADMINISTRATEUR
+
 - Superviser l'ensemble du système
 - Gérer les comptes utilisateurs (créer techniciens, supprimer comptes)
 - Consulter les statistiques globales
@@ -46,6 +53,7 @@ Développer une **application web complète** qui digitalise et automatise la ge
 - Accéder à l'assistant IA
 
 ### Règles métier
+
 1. Un client doit d'abord enregistrer un véhicule avant de réserver
 2. Une réservation non honorée est **automatiquement annulée après 45 minutes**
 3. Chaque réservation ne peut avoir qu'un seul résultat de contrôle
@@ -80,13 +88,13 @@ Développer une **application web complète** qui digitalise et automatise la ge
 
 ### Déploiement — Docker Compose (5 services)
 
-| Service | Image | Port | Rôle |
-|---------|-------|------|------|
-| `db` | mysql:8 | 3307 | Base de données |
-| `backend` | node:20-alpine | 5001 | API REST |
-| `frontend` | nginx:alpine | 3000 | Interface React |
-| `migrate` | node:20-alpine | — | Migrations (run once) |
-| `prisma-studio` | node:20-alpine | 5555 | Admin BDD visuel |
+| Service         | Image          | Port | Rôle                  |
+| --------------- | -------------- | ---- | --------------------- |
+| `db`            | mysql:8        | 3307 | Base de données       |
+| `backend`       | node:20-alpine | 5001 | API REST              |
+| `frontend`      | nginx:alpine   | 3000 | Interface React       |
+| `migrate`       | node:20-alpine | —    | Migrations (run once) |
+| `prisma-studio` | node:20-alpine | 5555 | Admin BDD visuel      |
 
 ---
 
@@ -213,47 +221,53 @@ dekra-FIXED/
 ## 6. ROUTES API — DOCUMENTATION
 
 ### Authentification (Public)
-| Méthode | Endpoint | Description | Body |
-|---------|----------|-------------|------|
-| POST | `/api/auth/register` | Inscription client | `{nom, prenom, email, password, telephone}` |
-| POST | `/api/auth/login` | Connexion | `{email, password}` → retourne JWT |
+
+| Méthode | Endpoint             | Description        | Body                                        |
+| ------- | -------------------- | ------------------ | ------------------------------------------- |
+| POST    | `/api/auth/register` | Inscription client | `{nom, prenom, email, password, telephone}` |
+| POST    | `/api/auth/login`    | Connexion          | `{email, password}` → retourne JWT          |
 
 ### Client (JWT requis, rôle CLIENT)
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| GET | `/api/vehicules` | Mes véhicules |
-| POST | `/api/vehicules` | Ajouter véhicule |
-| DELETE | `/api/vehicules/:id` | Supprimer véhicule |
-| GET | `/api/reservations` | Mes réservations |
-| POST | `/api/reservations` | Créer réservation |
-| PUT | `/api/reservations/:id/annuler` | Annuler réservation |
+
+| Méthode | Endpoint                        | Description         |
+| ------- | ------------------------------- | ------------------- |
+| GET     | `/api/vehicules`                | Mes véhicules       |
+| POST    | `/api/vehicules`                | Ajouter véhicule    |
+| DELETE  | `/api/vehicules/:id`            | Supprimer véhicule  |
+| GET     | `/api/reservations`             | Mes réservations    |
+| POST    | `/api/reservations`             | Créer réservation   |
+| PUT     | `/api/reservations/:id/annuler` | Annuler réservation |
 
 ### Technicien (JWT requis, rôle TECHNICIEN)
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| GET | `/api/reservations/today` | Planning du jour + futur |
-| PUT | `/api/reservations/:id/statut` | Changer statut |
-| POST | `/api/controles` | Saisir résultat inspection |
+
+| Méthode | Endpoint                       | Description                |
+| ------- | ------------------------------ | -------------------------- |
+| GET     | `/api/reservations/today`      | Planning du jour + futur   |
+| PUT     | `/api/reservations/:id/statut` | Changer statut             |
+| POST    | `/api/controles`               | Saisir résultat inspection |
 
 ### Admin (JWT requis, rôle ADMIN)
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| GET | `/api/admin/stats` | Statistiques globales |
-| GET | `/api/admin/users` | Liste utilisateurs |
-| POST | `/api/admin/users` | Créer utilisateur |
-| DELETE | `/api/admin/users/:id` | Supprimer utilisateur |
-| GET | `/api/admin/reservations` | Toutes les réservations |
+
+| Méthode | Endpoint                  | Description             |
+| ------- | ------------------------- | ----------------------- |
+| GET     | `/api/admin/stats`        | Statistiques globales   |
+| GET     | `/api/admin/users`        | Liste utilisateurs      |
+| POST    | `/api/admin/users`        | Créer utilisateur       |
+| DELETE  | `/api/admin/users/:id`    | Supprimer utilisateur   |
+| GET     | `/api/admin/reservations` | Toutes les réservations |
 
 ### IA (JWT requis, tout rôle)
-| Méthode | Endpoint | Description |
-|---------|----------|-------------|
-| POST | `/api/ai/chat` | Assistant IA (Darija + Français) |
+
+| Méthode | Endpoint       | Description                      |
+| ------- | -------------- | -------------------------------- |
+| POST    | `/api/ai/chat` | Assistant IA (Darija + Français) |
 
 ---
 
 ## 7. SÉCURITÉ
 
 ### Authentification JWT
+
 ```
 Client → POST /login → Serveur génère JWT (secret + 7j expiry)
                      → Client stocke JWT (localStorage)
@@ -264,15 +278,17 @@ Client → Requête protégée → Header: Authorization: Bearer <token>
 ```
 
 ### Hashage mots de passe
+
 ```javascript
 // Inscription
 const hash = await bcrypt.hash(password, 10); // 10 rounds
 
-// Connexion  
+// Connexion
 const valid = await bcrypt.compare(password, hash);
 ```
 
 ### Middleware de protection
+
 ```javascript
 // auth.middleware.js
 authenticate  → vérifie JWT (401 si invalide/expiré)
@@ -287,6 +303,7 @@ router.get('/today', authenticate, authorize('TECHNICIEN', 'ADMIN'), getTodayRes
 ## 8. FONCTIONNALITÉS AUTOMATISÉES
 
 ### Auto-annulation (45 minutes)
+
 ```
 Déclenchement: À chaque appel GET /reservations/today
 Logique:
@@ -297,6 +314,7 @@ Logique:
 ```
 
 ### Calcul date prochain contrôle
+
 ```
 FAVORABLE     → +1 an automatiquement
 CONTRE_VISITE → +2 mois automatiquement
@@ -308,6 +326,7 @@ DEFAVORABLE   → Pas de date (véhicule non conforme)
 ## 9. FLUX UTILISATEUR COMPLET
 
 ### Client — Parcours complet
+
 ```
 /register → Inscription (2 étapes) → JWT stocké
 /dashboard → Onboarding: Étape 1 (Ajouter véhicule) → Étape 2 (Réserver)
@@ -318,6 +337,7 @@ DEFAVORABLE   → Pas de date (véhicule non conforme)
 ```
 
 ### Technicien — Parcours complet
+
 ```
 /login → JWT stocké → redirect /technicien
 /technicien → Planning (lyoum + futur) avec:
@@ -335,6 +355,7 @@ DEFAVORABLE   → Pas de date (véhicule non conforme)
 ```
 
 ### Admin — Parcours complet
+
 ```
 /login → redirect /admin
 /admin (Dashboard) → Stats: clients, techniciens, réservations, véhicules
@@ -351,11 +372,11 @@ DEFAVORABLE   → Pas de date (véhicule non conforme)
 
 ## 10. COMPTES DE DÉMONSTRATION
 
-| Rôle | Email | Mot de passe | Accès |
-|------|-------|-------------|-------|
-| Admin | admin@dekra.ma | admin123 | Tout |
-| Technicien | tech@dekra.ma | Tech@1234 | Planning + Contrôles |
-| Client | S'inscrire via /register | — | Véhicules + Réservations |
+| Rôle       | Email                    | Mot de passe | Accès                    |
+| ---------- | ------------------------ | ------------ | ------------------------ |
+| Admin      | admin@dekra.ma           | admin123     | Tout                     |
+| Technicien | tech@dekra.ma            | Tech@1234    | Planning + Contrôles     |
+| Client     | S'inscrire via /register | —            | Véhicules + Réservations |
 
 ---
 
@@ -370,5 +391,5 @@ DEFAVORABLE   → Pas de date (véhicule non conforme)
 
 ---
 
-*DEKRA Contrôle Technique — Centre El Jadida — PFE 2026*
-*Développé avec React 18, Node.js, MySQL, Docker*
+_DEKRA Contrôle Technique — Centre El Jadida — PFE 2026_
+_Développé avec React 18, Node.js, MySQL, Docker_

@@ -1,0 +1,32 @@
+#! migrate-deployment.yaml
+# Generated code, do not edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: migrate
+    namespace: controle-technique
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            service: migrate
+    strategy:
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                service: migrate
+                network.dekra-network: "true"
+        spec:
+            restartPolicy: Never
+            containers:
+                - name: dekra-migrate
+                  image: controle-technique-migrate
+                  imagePullPolicy: IfNotPresent
+                  args:
+                    - sh
+                    - -c
+                    - npx prisma db push --skip-generate
+                  env:
+                    - name: DATABASE_URL
+                      value: "mysql://dekra_user:Dekra@2024Secure@db:3306/controle_technique"

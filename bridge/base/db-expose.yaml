@@ -1,0 +1,17 @@
+#! db-expose.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: Service
+metadata:
+    name: db
+    namespace: controle-technique
+spec:
+    selector:
+        service: db
+    ports:
+        - name: db-3306
+          port: 3306
+          targetPort: 3306
+        - name: db-33060
+          port: 33060
+          targetPort: 33060

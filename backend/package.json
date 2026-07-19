@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
+    "dev:local": "start-dev.bat",
     "prisma:generate": "npx prisma@5 generate",
     "prisma:migrate": "npx prisma@5 migrate dev",
     "prisma:seed": "node src/prisma/seed.js"

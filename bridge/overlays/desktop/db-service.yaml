@@ -1,0 +1,16 @@
+#! db-service.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: Service
+metadata:
+    name: db-published
+    namespace: controle-technique
+spec:
+    type: LoadBalancer
+    ports:
+        - name: db-3306
+          port: 3306
+          protocol: TCP
+          targetPort: 3306
+
+# check if there is at least one published port

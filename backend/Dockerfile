@@ -58,7 +58,7 @@ COPY --from=builder --chown=nodeapp:nodeapp /app/src ./src
 COPY --from=builder --chown=nodeapp:nodeapp /app/prisma ./prisma
 COPY --chown=nodeapp:nodeapp package*.json ./
 COPY --chown=nodeapp:nodeapp migrate.sh ./migrate.sh
-RUN chmod +x ./migrate.sh
+RUN sed -i 's/\r$//' ./migrate.sh && chmod +x ./migrate.sh
 
 EXPOSE 5000
 

@@ -1,0 +1,37 @@
+#! frontend-deployment.yaml
+# Generated code, do not edit
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: frontend
+    namespace: controle-technique
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            service: frontend
+    strategy:
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                service: frontend
+                network.dekra-network: "true"
+        spec:
+            restartPolicy: unless-stopped
+            containers:
+                - name: dekra-frontend
+                  image: controle-technique-frontend
+                  imagePullPolicy: IfNotPresent
+                  livenessProbe:
+                    exec:
+                        command: [test -f /usr/share/nginx/html/index.html]
+                    periodSeconds: 30
+                    initialDelaySeconds: 20
+                    timeoutSeconds: 10
+                    failureThreshold: 3
+                  ports:
+                    - name: frontend-5173
+                      containerPort: 5173
+                    - name: frontend-80
+                      containerPort: 80

@@ -1,0 +1,277 @@
+{
+  "info": {
+    "name": "DEKRA Contrôle Technique — API",
+    "description": "Collection complète pour tester l'API de gestion de réservation contrôle technique DEKRA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "clientToken", "value": "" },
+    { "key": "techToken", "value": "" },
+    { "key": "adminToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register Client",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"Alaoui\", \"prenom\": \"Mohammed\", \"email\": \"test@test.ma\", \"password\": \"Test@1234\", \"telephone\": \"0661234567\"}"
+            }
+          }
+        },
+        {
+          "name": "Login Client",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.token) pm.collectionVariables.set('clientToken', res.token);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"client@test.ma\", \"password\": \"Client@1234\"}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.token) pm.collectionVariables.set('adminToken', res.token);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@dekra.ma\", \"password\": \"Admin@1234\"}"
+            }
+          }
+        },
+        {
+          "name": "Login Technicien",
+          "event": [{
+            "listen": "test",
+            "script": {
+              "exec": [
+                "const res = pm.response.json();",
+                "if (res.token) pm.collectionVariables.set('techToken', res.token);"
+              ]
+            }
+          }],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"tech@dekra.ma\", \"password\": \"Tech@1234\"}"
+            }
+          }
+        },
+        {
+          "name": "Get Me (Profil)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me",
+            "header": [{"key": "Authorization", "value": "Bearer {{clientToken}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🚗 Véhicules",
+      "item": [
+        {
+          "name": "Créer Véhicule",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/vehicules",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{clientToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"immatriculation\": \"54321-B-5\", \"marque\": \"Peugeot\", \"modele\": \"208\", \"annee\": 2020}"
+            }
+          }
+        },
+        {
+          "name": "Mes Véhicules",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vehicules",
+            "header": [{"key": "Authorization", "value": "Bearer {{clientToken}}"}]
+          }
+        },
+        {
+          "name": "Supprimer Véhicule",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/vehicules/1",
+            "header": [{"key": "Authorization", "value": "Bearer {{clientToken}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📅 Réservations",
+      "item": [
+        {
+          "name": "Créer Réservation",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/reservations",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{clientToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"vehiculeId\": 1, \"dateRdv\": \"2026-06-01\", \"heureRdv\": \"09:00\", \"notes\": \"Contrôle annuel\"}"
+            }
+          }
+        },
+        {
+          "name": "Mes Réservations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations",
+            "header": [{"key": "Authorization", "value": "Bearer {{clientToken}}"}]
+          }
+        },
+        {
+          "name": "Planning du Jour (Technicien)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/today",
+            "header": [{"key": "Authorization", "value": "Bearer {{techToken}}"}]
+          }
+        },
+        {
+          "name": "Annuler Réservation",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/reservations/1/annuler",
+            "header": [{"key": "Authorization", "value": "Bearer {{clientToken}}"}]
+          }
+        },
+        {
+          "name": "Changer Statut (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/reservations/1/statut",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{adminToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"statut\": \"CONFIRMEE\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔍 Contrôles",
+      "item": [
+        {
+          "name": "Saisir Résultat Contrôle",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/controles",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{techToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reservationId\": 1, \"resultat\": \"FAVORABLE\", \"observations\": \"Véhicule en bon état\", \"kilometrage\": 85000, \"prochainControle\": \"2028-06-01\"}"
+            }
+          }
+        },
+        {
+          "name": "Historique Contrôles (Client)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/controles",
+            "header": [{"key": "Authorization", "value": "Bearer {{clientToken}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "⚙️ Admin",
+      "item": [
+        {
+          "name": "Stats Dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats",
+            "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}]
+          }
+        },
+        {
+          "name": "Tous les Utilisateurs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}]
+          }
+        },
+        {
+          "name": "Créer Technicien",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/admin/users",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{adminToken}}"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nom\": \"Idrissi\", \"prenom\": \"Karim\", \"email\": \"tech2@dekra.ma\", \"password\": \"Tech@1234\", \"telephone\": \"0622334455\", \"role\": \"TECHNICIEN\"}"
+            }
+          }
+        },
+        {
+          "name": "Toutes les Réservations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/reservations",
+            "header": [{"key": "Authorization", "value": "Bearer {{adminToken}}"}]
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+#! frontend-service.yaml
+# Generated code, do not edit
+apiVersion: v1
+kind: Service
+metadata:
+    name: frontend-published
+    namespace: controle-technique
+spec:
+    selector:
+        service: frontend
+    ports:
+        - name: frontend-5173
+          port: 5173
+          protocol: TCP
+          targetPort: 5173
