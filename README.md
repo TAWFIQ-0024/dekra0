@@ -232,4 +232,4 @@ VITE_API_URL=http://localhost:5000/api   # URL de l'API
 
 ---
 
-_DEKRA Contrôle Technique — Centre El Jadida — PFE 2026_
+DEKRA Contrôle Technique — 2026
